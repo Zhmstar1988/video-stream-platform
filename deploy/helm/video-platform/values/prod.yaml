@@ -1,0 +1,70 @@
+﻿# Default values
+replicaCount: 1
+imagePullPolicy: IfNotPresent
+imageRegistry: harbor.local
+istio:
+  enabled: true
+  mtls: PERMISSIVE
+
+# Service configurations
+services:
+  gateway:
+    port: 8080
+    replicas: 2
+    resources:
+      requests:
+        memory: 512Mi
+        cpu: 500m
+      limits:
+        memory: 1Gi
+        cpu: 1000m
+  auth:
+    port: 8081
+    replicas: 2
+  user:
+    port: 8082
+    replicas: 2
+  upload:
+    port: 8083
+    replicas: 1
+  catalog:
+    port: 8084
+    replicas: 1
+  ranking:
+    port: 8085
+    replicas: 2
+  video:
+    port: 8086
+    replicas: 2
+  payment:
+    port: 8087
+    replicas: 1
+  search:
+    port: 8088
+    replicas: 2
+  community:
+    port: 8089
+    replicas: 2
+  content:
+    port: 8090
+    replicas: 1
+  ops:
+    port: 8091
+    replicas: 1
+
+# Nacos config
+nacos:
+  serverAddr: nacos:8848
+  namespace: public
+
+# Redis Cluster
+redis:
+  host: redis-cluster
+  port: 6379
+
+# MySQL
+mysql:
+  host: mysql-master
+  port: 3306
+  user: video
+  password: video123

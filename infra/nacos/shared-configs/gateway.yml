@@ -1,0 +1,93 @@
+# Nacos Shared Config - gateway.yml
+spring.cloud.gateway:
+  # 全局过滤器
+  default-filters:
+    - AddResponseHeader=X-Response-Default-Foo, Bar
+  # 跨域
+  globalcors:
+    cors-configurations:
+      '[/**]':
+        allowedOriginPatterns: "*"
+        allowedMethods: "*"
+        allowedHeaders: "*"
+        allowCredentials: true
+        maxAge: 3600
+  # 重试配置
+  httpclient:
+    connect-timeout: 5000
+    response-timeout: 10s
+    pool:
+      type: pooled
+      max-idle-time: 60s
+      acquire-timeout: 3000
+  discovery:
+    locator:
+      enabled: true
+      lower-case-service-id: true
+  routes:
+    - id: auth-service
+      uri: lb://auth
+      predicates:
+        - Path=/api/auth/**
+      filters:
+        - StripPrefix=1
+    - id: user-service
+      uri: lb://user
+      predicates:
+        - Path=/api/user/**
+      filters:
+        - StripPrefix=1
+    - id: upload-service
+      uri: lb://upload
+      predicates:
+        - Path=/api/upload/**
+      filters:
+        - StripPrefix=1
+    - id: catalog-service
+      uri: lb://catalog
+      predicates:
+        - Path=/api/catalog/**
+      filters:
+        - StripPrefix=1
+    - id: ranking-service
+      uri: lb://ranking
+      predicates:
+        - Path=/api/ranking/**
+      filters:
+        - StripPrefix=1
+    - id: video-service
+      uri: lb://video
+      predicates:
+        - Path=/api/video/**
+      filters:
+        - StripPrefix=1
+    - id: payment-service
+      uri: lb://payment
+      predicates:
+        - Path=/api/payment/**
+      filters:
+        - StripPrefix=1
+    - id: search-service
+      uri: lb://search
+      predicates:
+        - Path=/api/search/**
+      filters:
+        - StripPrefix=1
+    - id: community-service
+      uri: lb://community
+      predicates:
+        - Path=/api/community/**
+      filters:
+        - StripPrefix=1
+    - id: content-service
+      uri: lb://content
+      predicates:
+        - Path=/api/content/**
+      filters:
+        - StripPrefix=1
+    - id: ops-service
+      uri: lb://ops
+      predicates:
+        - Path=/api/ops/**,/actuator/**
+      filters:
+        - StripPrefix=1

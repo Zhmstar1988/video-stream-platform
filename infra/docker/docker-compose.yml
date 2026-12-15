@@ -1,0 +1,300 @@
+services:
+  # ========== Nacos (注册中心 + 配置中心) ==========
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    container_name: nacos
+    environment:
+      - MODE=cluster
+      - PREFER_HOST_MODE=hostname
+      - NACOS_AUTH_ENABLE=true
+      - NACOS_AUTH_TOKEN=SecretKey012345678901234567890123456789012345678901234567890123456789
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+      - "9849:9849"
+    volumes:
+      - nacos_data:/home/nacos/data
+    networks:
+      - video-net
+
+  # ========== Sentinel (限流熔断) ==========
+  sentinel:
+    image: bladex/sentinel-dashboard:1.8.6
+    container_name: sentinel
+    ports:
+      - "8080:8858"
+    environment:
+      - JAVA_OPTS=-Xms256m -Xmx512m
+    networks:
+      - video-net
+
+  # ========== Seata (分布式事务) ==========
+  seata-server:
+    image: seataio/seata-server:2.0.0
+    container_name: seata-server
+    hostname: seata-server
+    ports:
+      - "8091:8091"
+      - "7091:7091"
+    environment:
+      - SEATA_PORT=8091
+      - STORE_MODE=db
+    volumes:
+      - ./seata:/seata-server/resources
+    networks:
+      - video-net
+
+  # ========== RocketMQ 5.2 ==========
+  rmqnamesrv:
+    image: apache/rocketmq:5.2.0
+    container_name: rmqnamesrv
+    ports:
+      - "9876:9876"
+    environment:
+      JAVA_OPT: "-Xms256m -Xmx512m"
+    command: sh mqnamesrv
+    networks:
+      - video-net
+
+  rmqbroker-a:
+    image: apache/rocketmq:5.2.0
+    container_name: rmqbroker-a
+    ports:
+      - "10911:10911"
+    environment:
+      JAVA_OPT: "-Xms512m -Xmx1024m"
+      NAMESRV_ADDR: rmqnamesrv:9876
+    command: sh mqbroker -n rmqnamesrv:9876
+    depends_on:
+      - rmqnamesrv
+    networks:
+      - video-net
+
+  rmqbroker-b:
+    image: apache/rocketmq:5.2.0
+    container_name: rmqbroker-b
+    ports:
+      - "10912:10912"
+    environment:
+      JAVA_OPT: "-Xms512m -Xmx1024m"
+      NAMESRV_ADDR: rmqnamesrv:9876
+    command: sh mqbroker -n rmqnamesrv:9876
+    depends_on:
+      - rmqnamesrv
+    networks:
+      - video-net
+
+  rmq-dashboard:
+    image: styletang/rocketmq-console-ng
+    container_name: rmq-dashboard
+    ports:
+      - "8180:8080"
+    environment:
+      JAVA_OPTS: "-Drocketmq.namesrv.addr=rmqnamesrv:9876"
+    depends_on:
+      - rmqnamesrv
+    networks:
+      - video-net
+
+  # ========== Redis Cluster 6节点 ==========
+  redis-1:
+    image: redis:7-alpine
+    container_name: redis-1
+    command: redis-server --port 6379 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports: ["6379:6379"]
+    volumes: [redis1_data:/data]
+    networks: [video-net]
+
+  redis-2:
+    image: redis:7-alpine
+    container_name: redis-2
+    command: redis-server --port 6380 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports: ["6380:6380"]
+    volumes: [redis2_data:/data]
+    networks: [video-net]
+
+  redis-3:
+    image: redis:7-alpine
+    container_name: redis-3
+    command: redis-server --port 6381 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports: ["6381:6381"]
+    volumes: [redis3_data:/data]
+    networks: [video-net]
+
+  redis-4:
+    image: redis:7-alpine
+    container_name: redis-4
+    command: redis-server --port 6382 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports: ["6382:6382"]
+    volumes: [redis4_data:/data]
+    networks: [video-net]
+
+  redis-5:
+    image: redis:7-alpine
+    container_name: redis-5
+    command: redis-server --port 6383 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports: ["6383:6383"]
+    volumes: [redis5_data:/data]
+    networks: [video-net]
+
+  redis-6:
+    image: redis:7-alpine
+    container_name: redis-6
+    command: redis-server --port 6384 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports: ["6384:6384"]
+    volumes: [redis6_data:/data]
+    networks: [video-net]
+
+  # ========== MySQL 8 主从 ==========
+  mysql-master:
+    image: mysql:8.0
+    container_name: mysql-master
+    ports: ["3306:3306"]
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: video_platform
+      MYSQL_USER: video
+      MYSQL_PASSWORD: video123
+    command: --server-id=1 --log-bin=mysql-bin --binlog-format=ROW
+    volumes:
+      - mysql_master_data:/var/lib/mysql
+    networks: [video-net]
+
+  mysql-slave:
+    image: mysql:8.0
+    container_name: mysql-slave
+    ports: ["3307:3306"]
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+    command: --server-id=2 --log-bin=mysql-bin --binlog-format=ROW --relay-log=relay-bin
+    volumes:
+      - mysql_slave_data:/var/lib/mysql
+    networks: [video-net]
+
+  # ========== Elasticsearch 8.13 ==========
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx1024m
+    ports: ["9200:9200", "9300:9300"]
+    volumes: [es_data:/usr/share/elasticsearch/data]
+    networks: [video-net]
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.13.0
+    container_name: kibana
+    ports: ["5601:5601"]
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    depends_on: [elasticsearch]
+    networks: [video-net]
+
+  # ========== MinIO 4 ==========
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    ports: ["9000:9000", "9001:9001"]
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    command: server /data --console-address ":9001"
+    volumes: [minio_data:/data]
+    networks: [video-net]
+
+  # ========== ClickHouse ==========
+  clickhouse:
+    image: clickhouse/clickhouse-server:23.8
+    container_name: clickhouse
+    ports: ["8123:8123", "9000:9000"]
+    environment:
+      CLICKHOUSE_DB: video_analytics
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: clickhouse
+    volumes: [ch_data:/var/lib/clickhouse]
+    networks: [video-net]
+
+  # ========== Prometheus + Grafana ==========
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports: ["9090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command: --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --web.enable-lifecycle
+    networks: [video-net]
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes: [grafana_data:/var/lib/grafana]
+    depends_on: [prometheus]
+    networks: [video-net]
+
+  # ========== Loki (日志) ==========
+  loki:
+    image: grafana/loki:latest
+    container_name: loki
+    ports: ["3100:3100"]
+    volumes: [loki_data:/loki]
+    networks: [video-net]
+
+  # ========== SkyWalking (APM) ==========
+  skywalking-oap:
+    image: apache/skywalking-oap-server:10.1.0
+    container_name: skywalking-oap
+    ports: ["11800:11800", "12800:12800"]
+    environment:
+      SW_STORAGE: elasticsearch7
+      SW_STORAGE_ES_CLUSTER_NODES: elasticsearch:9200
+    depends_on: [elasticsearch]
+    networks: [video-net]
+
+  skywalking-ui:
+    image: apache/skywalking-ui:10.1.0
+    container_name: skywalking-ui
+    ports: ["8081:8080"]
+    environment:
+      SW_OAP_ADDRESS: http://skywalking-oap:12800
+    depends_on: [skywalking-oap]
+    networks: [video-net]
+
+  # ========== XXL-JOB (任务调度) ==========
+  xxl-job-admin:
+    image: xuxueli/xxl-job-admin:2.4.2
+    container_name: xxl-job-admin
+    ports: ["8092:8080"]
+    environment:
+      PARAMS: "--spring.datasource.url=jdbc:mysql://mysql-master:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai --spring.datasource.username=root --spring.datasource.password=root123"
+    volumes: [xxljob_data:/data/applogs]
+    depends_on: [mysql-master]
+    networks: [video-net]
+
+networks:
+  video-net:
+    driver: bridge
+
+volumes:
+  nacos_data:
+  redis1_data:
+  redis2_data:
+  redis3_data:
+  redis4_data:
+  redis5_data:
+  redis6_data:
+  mysql_master_data:
+  mysql_slave_data:
+  es_data:
+  minio_data:
+  ch_data:
+  prometheus_data:
+  grafana_data:
+  loki_data:
+  xxljob_data:

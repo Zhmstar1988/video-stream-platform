@@ -1,0 +1,15 @@
+# Nacos Shared Config - jwt.yml
+jwt:
+  secret: video-stream-platform-secret-key-must-be-at-least-32-bytes-long-for-hmacsha256-signature!
+  access-token-expiration: 7200
+  refresh-token-expiration: 604800
+  issuer: video-stream-platform
+  header: Authorization
+  prefix: "Bearer "
+  whitelist:
+    - /api/auth/login
+    - /api/auth/register
+    - /api/auth/captcha
+    - /api/auth/refresh
+    - /actuator/health
+    - /actuator/info

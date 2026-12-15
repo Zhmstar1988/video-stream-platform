@@ -1,0 +1,51 @@
+# Nacos Shared Config - mysql-sharding.yml
+# 4库16表 shipinfenxiang 分片策略
+spring.shardingsphere:
+  datasource:
+    names: ds0,ds1,ds2,ds3
+    ds0:
+      type: com.alibaba.druid.pool.DruidDataSource
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://127.0.0.1:3306/video_sharding_0?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      username: root
+      password: root
+    ds1:
+      type: com.alibaba.druid.pool.DruidDataSource
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://127.0.0.1:3306/video_sharding_1?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      username: root
+      password: root
+    ds2:
+      type: com.alibaba.druid.pool.DruidDataSource
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://127.0.0.1:3306/video_sharding_2?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      username: root
+      password: root
+    ds3:
+      type: com.alibaba.druid.pool.DruidDataSource
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://127.0.0.1:3306/video_sharding_3?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      username: root
+      password: root
+  rules:
+    sharding:
+      tables:
+        shipinfenxiang:
+          actual-data-nodes: ds$->{0..3}.shipinfenxiang_$->{0..3}
+          database-strategy:
+            standard:
+              sharding-column: leixing
+              sharding-algorithm-name: video-db-algorithm
+          table-strategy:
+            standard:
+              sharding-column: id
+              sharding-algorithm-name: video-table-algorithm
+      sharding-algorithms:
+        video-db-algorithm:
+          type: INLINE
+          props:
+            algorithm-expression: ds$->{leixing.hashCode() % 4}
+        video-table-algorithm:
+          type: INLINE
+          props:
+            algorithm-expression: shipinfenxiang_$->{id % 4}

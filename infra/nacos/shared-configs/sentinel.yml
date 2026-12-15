@@ -1,0 +1,20 @@
+# Nacos Shared Config - sentinel.yml
+spring.cloud.sentinel:
+  transport:
+    dashboard: 127.0.0.1:8858
+    port: 8719
+  datasource:
+    flow:
+      nacos:
+        server-addr: 127.0.0.1:8848
+        rule-type: flow
+    degrade:
+      nacos:
+        server-addr: 127.0.0.1:8848
+        rule-type: degrade
+  block:
+    page: classpath:/sentinel-blocked.html
+  exception:
+    feign:
+      fallback:
+        enabled: true

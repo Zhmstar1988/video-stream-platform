@@ -1,0 +1,125 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["localhost:9093"]
+
+rule_files:
+  - alerts/*.rules.yml
+
+scrape_configs:
+  # Nacos
+  - job_name: 'nacos'
+    static_configs:
+      - targets: ['nacos:8848']
+
+  # Sentinel
+  - job_name: 'sentinel'
+    static_configs:
+      - targets: ['sentinel:8858']
+
+  # Seata
+  - job_name: 'seata'
+    static_configs:
+      - targets: ['seata-server:8091']
+
+  # Gateway
+  - job_name: 'gateway'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['gateway:8080']
+
+  # Auth
+  - job_name: 'auth'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['auth:8081']
+
+  # User
+  - job_name: 'user'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['user:8082']
+
+  # Upload
+  - job_name: 'upload'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['upload:8083']
+
+  # Catalog
+  - job_name: 'catalog'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['catalog:8084']
+
+  # Ranking
+  - job_name: 'ranking'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['ranking:8085']
+
+  # Video
+  - job_name: 'video'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['video:8086']
+
+  # Payment
+  - job_name: 'payment'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['payment:8087']
+
+  # Search
+  - job_name: 'search'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['search:8088']
+
+  # Community
+  - job_name: 'community'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['community:8089']
+
+  # Content
+  - job_name: 'content'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['content:8090']
+
+  # Ops
+  - job_name: 'ops'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['ops:8091']
+
+  # MySQL
+  - job_name: 'mysql'
+    static_configs:
+      - targets: ['exporter:9104']
+
+  # Redis
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['exporter:9121']
+
+  # Elasticsearch
+  - job_name: 'elasticsearch'
+    static_configs:
+      - targets: ['elasticsearch:9200']
+
+  # MinIO
+  - job_name: 'minio'
+    metrics_path: '/minio/v2/metrics/cluster'
+    static_configs:
+      - targets: ['minio:9000']
+
+  # RocketMQ
+  - job_name: 'rocketmq'
+    static_configs:
+      - targets: ['rmqbroker-a:5557']

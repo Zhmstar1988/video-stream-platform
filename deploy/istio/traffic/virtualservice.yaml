@@ -1,0 +1,17 @@
+﻿apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: video-gateway-vs
+  namespace: video-platform
+spec:
+  hosts:
+  - "video.example.com"
+  gateways:
+  - istio-system/video-gateway
+  http:
+  - route:
+    - destination:
+        host: gateway
+        port:
+          number: 8080
+      weight: 100

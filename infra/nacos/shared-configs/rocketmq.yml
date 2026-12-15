@@ -1,0 +1,47 @@
+# Nacos Shared Config - rocketmq.yml
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV:127.0.0.1:9876}
+  producer:
+    group: video-producer-group
+    send-message-timeout: 5000
+    retry-times-when-send-failed: 2
+    retry-times-when-send-asynchronously-failed: 2
+    retry-times-when-send-internally: 2
+
+# 视频平台 Topic 清单
+topics:
+  # 视频相关
+  video:
+    publish: video-publish-topic           # 视频发布事件 (Seata CDC)
+    upload: video-upload-topic              # 视频上传完成事件
+    delete: video-delete-topic              # 视频删除事件
+    approval: video-approval-topic          # 视频审核结果
+  # 排名相关
+  ranking:
+    update: ranking-update-topic            # 排名更新 CDC
+    click: video-click-topic                # 点击事件
+    hot: hot-video-topic                    # 热门视频推送
+  # 社区相关
+  community:
+    forum: forum-post-topic                 # 论坛发帖
+    comment: comment-topic                  # 评论事件
+    message: message-topic                  # 消息推送
+  # 搜索相关
+  search:
+    sync: es-sync-topic                     # ES 同步 CDC
+    delete: es-delete-topic                 # ES 删除同步
+  # 订单/支付
+  payment:
+    success: payment-success-topic          # 支付成功
+    refund: payment-refund-topic            # 退款事件
+  # 通知
+  notification:
+    email: email-topic
+    sms: sms-topic
+    websocket: websocket-push-topic
+
+# 死信队列
+dlq:
+  prefix: %DLQ%
+  retry: dlq-retry-topic
+  max-retry: 3

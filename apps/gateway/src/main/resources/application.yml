@@ -1,0 +1,72 @@
+﻿server:
+  port: 8080
+spring:
+  application:
+    name: gateway
+  cloud:
+    nacos:
+      server-addr: \
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: auth
+          uri: lb://auth
+          predicates:
+            - Path=/api/auth/**
+        - id: user
+          uri: lb://user
+          predicates:
+            - Path=/api/user/**
+        - id: upload
+          uri: lb://upload
+          predicates:
+            - Path=/api/upload/**
+        - id: catalog
+          uri: lb://catalog
+          predicates:
+            - Path=/api/catalog/**
+        - id: ranking
+          uri: lb://ranking
+          predicates:
+            - Path=/api/ranking/**
+        - id: video
+          uri: lb://video
+          predicates:
+            - Path=/api/video/**
+        - id: payment
+          uri: lb://payment
+          predicates:
+            - Path=/api/payment/**
+        - id: search
+          uri: lb://search
+          predicates:
+            - Path=/api/search/**
+        - id: community
+          uri: lb://community
+          predicates:
+            - Path=/api/community/**
+        - id: content
+          uri: lb://content
+          predicates:
+            - Path=/api/content/**
+        - id: ops
+          uri: lb://ops
+          predicates:
+            - Path=/api/ops/**,/actuator/**
+  data:
+    redis:
+      host: \
+      port: \
+  redis:
+    timeout: 3s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO

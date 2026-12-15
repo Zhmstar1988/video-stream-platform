@@ -1,0 +1,66 @@
+﻿server:
+  port: 8086
+spring:
+  application:
+    name: video
+  profiles:
+    active: @profiles.active@
+  cloud:
+    nacos:
+      server-addr: \
+      discovery:
+        namespace: \
+      config:
+        namespace: \
+        file-extension: yml
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://\:\/video_=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: \
+    password: \
+    druid:
+      initial-size: 10
+      min-idle: 10
+      max-active: 100
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.video.video.do
+  configuration:
+    map-underscore-to-camel-case: false
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+# Seata (all services use AT mode)
+seata:
+  enabled: true
+  application-id: video-video
+  tx-service-group: video_tx_group
+  data-source-proxy:
+    enabled: true
+  config:
+    type: nacos
+    nacos:
+      server-addr: \
+  registry:
+    type: nacos
+    nacos:
+      server-addr: \
+# Sentinel
+spring.cloud.sentinel:
+  transport:
+    dashboard: \
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+logging:
+  level:
+    com.video: INFO
